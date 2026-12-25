@@ -1,0 +1,22 @@
+name: Build Tweak
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build QuranTweak.dylib
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          clang -shared -arch arm64 -isysroot "$SDK_PATH" -fobjc-arc -framework UIKit -framework Foundation -framework WebKit -mios-version-min=14.0 -o QuranTweak.dylib Tweak.m
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QuranTweak
+          path: QuranTweak.dylib
